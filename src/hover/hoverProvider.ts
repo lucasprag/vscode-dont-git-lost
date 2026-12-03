@@ -53,9 +53,9 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
           ]);
           if (host.type === 'github' && !(await this.auth.getGithubToken(true))) {
             hostMissing = 'github-auth';
-          } else if (host.type === 'gitlab' && !this.auth.getGitlabToken()) {
+          } else if (host.type === 'gitlab' && !(await this.auth.getGitlabToken())) {
             hostMissing = 'gitlab-token';
-          } else if (host.type === 'bitbucket' && !this.auth.getBitbucketToken()) {
+          } else if (host.type === 'bitbucket' && !(await this.auth.getBitbucketToken())) {
             hostMissing = 'bitbucket-token';
           }
         }
@@ -80,7 +80,8 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
         'dontgitlost.copySha',
         'dontgitlost.openUrl',
         'dontgitlost.signInGithub',
-        'workbench.action.openSettings',
+        'dontgitlost.setGitlabToken',
+        'dontgitlost.setBitbucketToken',
       ],
     };
     md.supportThemeIcons = true;

@@ -45,9 +45,9 @@ export function buildHoverMarkdown(input: HoverInput): string {
   if (hostMissing === 'github-auth') {
     parts.push(`\n[$(sign-in) Sign in to GitHub](command:dontgitlost.signInGithub)`);
   } else if (hostMissing === 'gitlab-token') {
-    parts.push(`\n[$(gear) Configure GitLab token](command:workbench.action.openSettings?${encodeArg('dontgitlost.host.gitlabToken')})`);
+    parts.push(`\n[$(key) Set GitLab token](command:dontgitlost.setGitlabToken)`);
   } else if (hostMissing === 'bitbucket-token') {
-    parts.push(`\n[$(gear) Configure Bitbucket token](command:workbench.action.openSettings?${encodeArg('dontgitlost.host.bitbucketToken')})`);
+    parts.push(`\n[$(key) Set Bitbucket token](command:dontgitlost.setBitbucketToken)`);
   }
 
   return parts.join('\n\n');

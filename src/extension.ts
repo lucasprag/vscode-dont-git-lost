@@ -55,7 +55,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   const contentCache = new ContentCache((repoRoot, sha, relPath) => gitEngine.show(repoRoot, sha, relPath));
-  const auth = new AuthBroker();
+  const auth = new AuthBroker(context.secrets);
+  await auth.migrateLegacySettings().catch(() => { /* leave the setting in place; retried next activation */ });
 
   const navigator = new Navigator(async (filePath) => {
     const fileUri = vscode.Uri.file(filePath);
@@ -307,6 +308,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('dontgitlost.signInGithub', async () => {
       await auth.getGithubToken(false);
     }),
+    vscode.commands.registerCommand('dontgitlost.setGitlabToken', () => auth.promptForToken('gitlab')),
+    vscode.commands.registerCommand('dontgitlost.setBitbucketToken', () => auth.promptForToken('bitbucket')),
     statusBadge,
     diffDecorations,
 

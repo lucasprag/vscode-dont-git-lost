@@ -64,8 +64,8 @@ describe('buildHoverMarkdown', () => {
       hostMissing: 'gitlab-token',
       nowMs: 1778500800000,
     });
-    expect(md).toContain('Configure GitLab token');
-    expect(md).toContain('command:workbench.action.openSettings');
+    expect(md).toContain('Set GitLab token');
+    expect(md).toContain('command:dontgitlost.setGitlabToken');
   });
 
   it('escapes markdown in commit text so it cannot form command links', () => {
