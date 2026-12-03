@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0] - 2026-12-03
+
+### Security
+- Hardened the commit hover card. Commit messages, author names and emails are always shown as plain text, the card can only run its own buttons' commands, and links and avatars must use https.
+- `dontgitlost.host.selfHosted` can now only be set in user settings. Values in a workspace's `.vscode/settings.json` are ignored, so a repository can't change where your credentials are sent. If you set it per workspace, move it to your user settings.
+
+### Changed
+- GitLab tokens and Bitbucket app passwords are now kept in VS Code's secure storage (your OS keychain) instead of plain-text settings.
+  - A token in your user `settings.json` is moved there automatically the first time 0.3.0 starts, and removed from `settings.json`.
+  - Tokens set in a workspace's settings are no longer read. Set them again with the new commands below.
+  - Secure storage doesn't sync between machines through Settings Sync. On each additional machine, set the token once.
+- `dontgitlost.host.gitlabToken` and `dontgitlost.host.bitbucketToken` are deprecated.
+
+### Added
+- `Don't Git Lost: Set GitLab Token` and `Don't Git Lost: Set Bitbucket App Password` commands. Submit an empty value to remove a stored token. The hover card's token links open these prompts.
+- `Don't Git Lost: Sign in to GitHub` now confirms which account you're signed in with, including when you were already signed in.
+
 ## [0.2.0] - 2026-08-28
 
 ### Changed
