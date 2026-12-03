@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-03
+
+### Changed
+- The commit card now appears only when you hover the blame annotation, past the end of the line. Hovering the code itself no longer shows it, so type and docs hovers stay in view. (#13, thanks to @kdmadej)
+
 ## [0.3.0] - 2026-12-03
 
 ### Security
