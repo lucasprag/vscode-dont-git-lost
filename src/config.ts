@@ -13,8 +13,6 @@ export interface DontGitLostConfig {
   blameMessageMaxLength: number;
   hoverTrigger: HoverTrigger;
   timeTravelEnabled: boolean;
-  gitlabToken: string;
-  bitbucketToken: string;
   selfHosted: Record<string, SelfHostedEntry>;
 }
 
@@ -26,8 +24,6 @@ export function readConfig(): DontGitLostConfig {
     blameMessageMaxLength: c.get<number>('blame.messageMaxLength', 80),
     hoverTrigger: c.get<HoverTrigger>('hover.trigger', 'annotation'),
     timeTravelEnabled: c.get<boolean>('timeTravel.enabled', true),
-    gitlabToken: c.get<string>('host.gitlabToken', ''),
-    bitbucketToken: c.get<string>('host.bitbucketToken', ''),
     selfHosted: c.get<Record<string, SelfHostedEntry>>('host.selfHosted', {}),
   };
 }

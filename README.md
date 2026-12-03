@@ -65,7 +65,7 @@ Hover the blame annotation to reveal a card with:
 - **Open commit** in your browser
 - **Open PR** that introduced the change (when available)
 
-Works out of the box with public repos. For private repos, sign in once via VS Code's GitHub account or paste a GitLab/Bitbucket token in settings.
+Works out of the box with public repos. For private repos, sign in once via VS Code's GitHub account or run **Don't Git Lost: Set GitLab Token** or **Set Bitbucket App Password** from the Command Palette. Tokens are kept in VS Code's secure storage (your OS keychain), not in `settings.json`.
 
 ![Hover card with author photo, full commit message, and links to the commit and PR](images/commit-hover-card-readme.png)
 
@@ -91,8 +91,6 @@ You only need to do this once — the setting persists across files.
 | `dontgitlost.blame.format` | `${author}, ${ago} • ${message}` | Annotation template (`${author}`, `${ago}`, `${date}`, `${sha}`, `${message}`, `${pr}`) |
 | `dontgitlost.blame.messageMaxLength` | `80` | Max characters of the commit message shown inline |
 | `dontgitlost.timeTravel.enabled` | `true` | Show back/forward toolbar buttons |
-| `dontgitlost.host.gitlabToken` | `""` | GitLab personal access token (scope: `read_api`) |
-| `dontgitlost.host.bitbucketToken` | `""` | Bitbucket app password (`username:apppassword`) |
 | `dontgitlost.host.selfHosted` | `{}` | Map of self-hosted hosts (GitHub Enterprise, self-hosted GitLab, etc.) |
 
 ---

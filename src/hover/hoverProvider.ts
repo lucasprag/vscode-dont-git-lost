@@ -62,9 +62,9 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
           ]);
           if (host.type === 'github' && !(await this.auth.getGithubToken(true))) {
             hostMissing = 'github-auth';
-          } else if (host.type === 'gitlab' && !this.auth.getGitlabToken()) {
+          } else if (host.type === 'gitlab' && !(await this.auth.getGitlabToken())) {
             hostMissing = 'gitlab-token';
-          } else if (host.type === 'bitbucket' && !this.auth.getBitbucketToken()) {
+          } else if (host.type === 'bitbucket' && !(await this.auth.getBitbucketToken())) {
             hostMissing = 'bitbucket-token';
           }
         }
@@ -82,9 +82,18 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
       }),
       true,
     );
-    md.isTrusted = true;
+    // Only the card's own buttons may run commands; links that commit text
+    // manages to form cannot reach any other command.
+    md.isTrusted = {
+      enabledCommands: [
+        'dontgitlost.copySha',
+        'dontgitlost.openUrl',
+        'dontgitlost.signInGithub',
+        'dontgitlost.setGitlabToken',
+        'dontgitlost.setBitbucketToken',
+      ],
+    };
     md.supportThemeIcons = true;
-    md.supportHtml = true;
     const range = hoverTrigger === 'annotation' ? new vscode.Range(
       position.line,
       Math.max(0, eol),

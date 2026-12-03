@@ -3,7 +3,7 @@
   "displayName": "Don't Git Lost",
   "icon": "images/logo-icon.png",
   "description": "Step through any file's history in the editor. Subdued blame, rich hover, lightweight.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "lucasprag",
   "license": "MIT",
   "repository": {
@@ -32,6 +32,8 @@
       { "command": "dontgitlost.copySha", "title": "Don't Git Lost: Copy SHA" },
       { "command": "dontgitlost.openUrl", "title": "Don't Git Lost: Open URL" },
       { "command": "dontgitlost.signInGithub", "title": "Don't Git Lost: Sign in to GitHub" },
+      { "command": "dontgitlost.setGitlabToken", "title": "Don't Git Lost: Set GitLab Token" },
+      { "command": "dontgitlost.setBitbucketToken", "title": "Don't Git Lost: Set Bitbucket App Password" },
       { "command": "dontgitlost.review.rate", "title": "Don't Git Lost: Leave a Review" }
     ],
     "menus": {
@@ -83,15 +85,17 @@
           "description": "Show back/forward buttons in the editor toolbar to step through file history."
         },
         "dontgitlost.host.gitlabToken": {
-          "type": "string", "default": "",
-          "markdownDescription": "Personal access token for GitLab (scope: `read_api`). [Create one](https://gitlab.com/-/profile/personal_access_tokens)."
+          "type": "string", "default": "", "scope": "application",
+          "markdownDescription": "Personal access token for GitLab (scope: `read_api`). [Create one](https://gitlab.com/-/profile/personal_access_tokens).",
+          "markdownDeprecationMessage": "Tokens are now kept in VS Code's secure storage. Run **Don't Git Lost: Set GitLab Token** instead; a value here is moved there automatically."
         },
         "dontgitlost.host.bitbucketToken": {
-          "type": "string", "default": "",
-          "markdownDescription": "App password for Bitbucket (scopes: `account:read`, `pullrequest:read`). [Create one](https://bitbucket.org/account/settings/app-passwords/)."
+          "type": "string", "default": "", "scope": "application",
+          "markdownDescription": "App password for Bitbucket (scopes: `account:read`, `pullrequest:read`). [Create one](https://bitbucket.org/account/settings/app-passwords/).",
+          "markdownDeprecationMessage": "App passwords are now kept in VS Code's secure storage. Run **Don't Git Lost: Set Bitbucket App Password** instead; a value here is moved there automatically."
         },
         "dontgitlost.host.selfHosted": {
-          "type": "object", "default": {},
+          "type": "object", "default": {}, "scope": "application",
           "description": "Self-hosted host overrides, e.g. {\"git.company.com\": {\"type\": \"gitlab\", \"baseUrl\": \"https://git.company.com/api/v4\"}}."
         },
         "dontgitlost.hover.trigger": {

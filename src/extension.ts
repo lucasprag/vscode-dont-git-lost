@@ -22,6 +22,7 @@ import { parseUnifiedDiff } from './timeTravel/diffParser';
 import type { CommitInfo } from './types';
 import { AuthBroker } from './auth/authBroker';
 import { readConfig } from './config';
+import { httpsUrl } from './hover/hoverCard';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const review = new ReviewManager(context, {
@@ -54,7 +55,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   const contentCache = new ContentCache((repoRoot, sha, relPath) => gitEngine.show(repoRoot, sha, relPath));
-  const auth = new AuthBroker();
+  const auth = new AuthBroker(context.secrets);
+  await auth.migrateLegacySettings().catch(() => { /* leave the setting in place; retried next activation */ });
 
   const navigator = new Navigator(async (filePath) => {
     const fileUri = vscode.Uri.file(filePath);
@@ -303,9 +305,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     new LineBlame(blameCache, repoLocator),
     vscode.workspace.registerTextDocumentContentProvider(SCHEME, provider),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, new DontGitLostHoverProvider(gitEngine, blameCache, repoLocator, auth)),
-    vscode.commands.registerCommand('dontgitlost.signInGithub', async () => {
-      await auth.getGithubToken(false);
-    }),
+    vscode.commands.registerCommand('dontgitlost.signInGithub', () => auth.signInGithub()),
+    vscode.commands.registerCommand('dontgitlost.setGitlabToken', () => auth.promptForToken('gitlab')),
+    vscode.commands.registerCommand('dontgitlost.setBitbucketToken', () => auth.promptForToken('bitbucket')),
     statusBadge,
     diffDecorations,
 
@@ -355,7 +357,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       vscode.window.setStatusBarMessage(`Don't Git Lost: copied ${sha.slice(0, 7)}`, 2000);
     }),
     vscode.commands.registerCommand('dontgitlost.openUrl', async (url: string) => {
-      await vscode.env.openExternal(vscode.Uri.parse(url));
+      const safe = typeof url === 'string' ? httpsUrl(url) : undefined;
+      if (!safe) return;
+      await vscode.env.openExternal(vscode.Uri.parse(safe));
     }),
 
     vscode.window.onDidChangeActiveTextEditor(() => updateContextKeys()),
