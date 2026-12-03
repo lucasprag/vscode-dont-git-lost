@@ -22,6 +22,7 @@ import { parseUnifiedDiff } from './timeTravel/diffParser';
 import type { CommitInfo } from './types';
 import { AuthBroker } from './auth/authBroker';
 import { readConfig } from './config';
+import { httpsUrl } from './hover/hoverCard';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const review = new ReviewManager(context, {
@@ -355,7 +356,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       vscode.window.setStatusBarMessage(`Don't Git Lost: copied ${sha.slice(0, 7)}`, 2000);
     }),
     vscode.commands.registerCommand('dontgitlost.openUrl', async (url: string) => {
-      await vscode.env.openExternal(vscode.Uri.parse(url));
+      const safe = typeof url === 'string' ? httpsUrl(url) : undefined;
+      if (!safe) return;
+      await vscode.env.openExternal(vscode.Uri.parse(safe));
     }),
 
     vscode.window.onDidChangeActiveTextEditor(() => updateContextKeys()),

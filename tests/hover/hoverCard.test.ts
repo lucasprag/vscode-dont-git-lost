@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildHoverMarkdown } from '../../src/hover/hoverCard';
+import { buildHoverMarkdown, httpsUrl } from '../../src/hover/hoverCard';
 import type { CommitInfo } from '../../src/types';
 
 const commit: CommitInfo = {
@@ -23,8 +23,8 @@ describe('buildHoverMarkdown', () => {
       nowMs: 1778500800000,
     });
     expect(md).toContain('Alex Willemsma');
-    expect(md).toContain('First working version of cleaned-up production logs.');
-    expect(md).toContain('Multi-line body here.');
+    expect(md).toContain('First working version of cleaned\\-up production logs\\.');
+    expect(md).toContain('Multi\\-line body here\\.');
     expect(md).toContain('aaaaaaa');
     expect(md).toContain('command:dontgitlost.copySha');
   });
@@ -66,5 +66,55 @@ describe('buildHoverMarkdown', () => {
     });
     expect(md).toContain('Configure GitLab token');
     expect(md).toContain('command:workbench.action.openSettings');
+  });
+
+  it('escapes markdown in commit text so it cannot form command links', () => {
+    const md = buildHoverMarkdown({
+      commit: {
+        ...commit,
+        authorName: '[x](command:evil)',
+        authorEmail: '<img src=x>',
+        summary: 'Fix typo [Click here](command:workbench.action.openSettings)',
+        body: '![i](https://evil/x.png)\n# heading\n`code`',
+      },
+      avatarUrl: undefined,
+      commitUrl: undefined,
+      pr: undefined,
+      hostMissing: undefined,
+      nowMs: 1778500800000,
+    });
+    expect(md).not.toMatch(/(^|[^\\])\[[^\]]*\]\(command:(evil|workbench)/);
+    expect(md).toContain('\\[Click here\\]\\(command\\:workbench\\.action\\.openSettings\\)');
+    expect(md).toContain('\\<img src\\=x\\>');
+    expect(md).toContain('> \\!\\[i\\]');
+    expect(md).toContain('> \\# heading');
+    expect(md).toContain('> \\`code\\`');
+  });
+
+  it('drops commit and PR buttons whose URLs are not https', () => {
+    const md = buildHoverMarkdown({
+      commit,
+      avatarUrl: 'javascript:alert(1)',
+      commitUrl: 'file:///etc/passwd',
+      pr: { number: 1, title: 't', url: 'vscode://evil' },
+      hostMissing: undefined,
+      nowMs: 1778500800000,
+    });
+    expect(md).not.toContain('avatar');
+    expect(md).not.toContain('Open commit');
+    expect(md).not.toContain('PR #');
+  });
+});
+
+describe('httpsUrl', () => {
+  it('accepts https and rejects other schemes', () => {
+    expect(httpsUrl('https://github.com/a/b/pull/1')).toBe('https://github.com/a/b/pull/1');
+    expect(httpsUrl('http://github.com')).toBeUndefined();
+    expect(httpsUrl('command:workbench.action.openSettings')).toBeUndefined();
+    expect(httpsUrl('not a url')).toBeUndefined();
+  });
+
+  it('encodes parentheses so the URL cannot close a markdown link', () => {
+    expect(httpsUrl('https://x.test/a)b(c')).toBe('https://x.test/a%29b%28c');
   });
 });

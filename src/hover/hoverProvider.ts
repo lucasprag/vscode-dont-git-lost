@@ -73,9 +73,17 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
       }),
       true,
     );
-    md.isTrusted = true;
+    // Only the card's own buttons may run commands; links that commit text
+    // manages to form cannot reach any other command.
+    md.isTrusted = {
+      enabledCommands: [
+        'dontgitlost.copySha',
+        'dontgitlost.openUrl',
+        'dontgitlost.signInGithub',
+        'workbench.action.openSettings',
+      ],
+    };
     md.supportThemeIcons = true;
-    md.supportHtml = true;
     const range = document.lineAt(position.line).range;
     return new vscode.Hover(md, range);
   }

@@ -83,15 +83,15 @@
           "description": "Show back/forward buttons in the editor toolbar to step through file history."
         },
         "dontgitlost.host.gitlabToken": {
-          "type": "string", "default": "",
+          "type": "string", "default": "", "scope": "application",
           "markdownDescription": "Personal access token for GitLab (scope: `read_api`). [Create one](https://gitlab.com/-/profile/personal_access_tokens)."
         },
         "dontgitlost.host.bitbucketToken": {
-          "type": "string", "default": "",
+          "type": "string", "default": "", "scope": "application",
           "markdownDescription": "App password for Bitbucket (scopes: `account:read`, `pullrequest:read`). [Create one](https://bitbucket.org/account/settings/app-passwords/)."
         },
         "dontgitlost.host.selfHosted": {
-          "type": "object", "default": {},
+          "type": "object", "default": {}, "scope": "application",
           "description": "Self-hosted host overrides, e.g. {\"git.company.com\": {\"type\": \"gitlab\", \"baseUrl\": \"https://git.company.com/api/v4\"}}."
         }
       }
