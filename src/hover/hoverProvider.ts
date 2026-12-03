@@ -18,6 +18,12 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
 
   async provideHover(document: vscode.TextDocument, position: vscode.Position): Promise<vscode.Hover | undefined> {
     if (document.uri.scheme !== 'file') return undefined;
+
+    // The card belongs to the blame annotation, which sits past the end of the
+    // line; hovering the code itself leaves room for type and docs hovers.
+    const eol = document.lineAt(position.line).range.end.character;
+    if (position.character < eol) return undefined;
+
     const match = this.repoLocator.locate(document.uri);
     if (!match || !match.headSha) return undefined;
 
@@ -85,7 +91,7 @@ export class DontGitLostHoverProvider implements vscode.HoverProvider {
       ],
     };
     md.supportThemeIcons = true;
-    const range = document.lineAt(position.line).range;
+    const range = new vscode.Range(position.line, eol, position.line, eol);
     return new vscode.Hover(md, range);
   }
 }

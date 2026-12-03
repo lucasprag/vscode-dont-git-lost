@@ -56,7 +56,7 @@ Jane Doe, 11 years ago • First working version of cleaned-up production logs.
 
 ### Rich commit hover card
 
-Hover the blame annotation to reveal a card with:
+Hover the blame annotation (past the end of the line) to reveal a card with:
 
 - Author photo (from GitHub, GitLab, or Bitbucket)
 - Full multi-line commit message
