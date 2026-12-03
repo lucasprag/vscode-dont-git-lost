@@ -305,9 +305,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     new LineBlame(blameCache, repoLocator),
     vscode.workspace.registerTextDocumentContentProvider(SCHEME, provider),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, new DontGitLostHoverProvider(gitEngine, blameCache, repoLocator, auth)),
-    vscode.commands.registerCommand('dontgitlost.signInGithub', async () => {
-      await auth.getGithubToken(false);
-    }),
+    vscode.commands.registerCommand('dontgitlost.signInGithub', () => auth.signInGithub()),
     vscode.commands.registerCommand('dontgitlost.setGitlabToken', () => auth.promptForToken('gitlab')),
     vscode.commands.registerCommand('dontgitlost.setBitbucketToken', () => auth.promptForToken('bitbucket')),
     statusBadge,

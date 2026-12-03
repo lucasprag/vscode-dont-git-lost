@@ -31,11 +31,27 @@ export class AuthBroker {
   constructor(private secrets: vscode.SecretStorage) {}
 
   async getGithubToken(silent: boolean): Promise<string | undefined> {
+    return (await this.getGithubSession(silent))?.accessToken;
+  }
+
+  async getGithubSession(silent: boolean): Promise<vscode.AuthenticationSession | undefined> {
     try {
-      const session = await vscode.authentication.getSession('github', ['repo'], { createIfNone: !silent, silent });
-      return session?.accessToken;
+      return await vscode.authentication.getSession('github', ['repo'], { createIfNone: !silent, silent });
     } catch {
-      return undefined;
+      return undefined; // sign-in cancelled or failed
+    }
+  }
+
+  // Signs in to GitHub, or says so if a usable session already exists.
+  async signInGithub(): Promise<void> {
+    const existing = await this.getGithubSession(true);
+    if (existing) {
+      vscode.window.showInformationMessage(`Don't Git Lost: already signed in to GitHub as ${existing.account.label}.`);
+      return;
+    }
+    const session = await this.getGithubSession(false);
+    if (session) {
+      vscode.window.showInformationMessage(`Don't Git Lost: signed in to GitHub as ${session.account.label}.`);
     }
   }
 
