@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.1] - 2026-12-04
+
+### Changed
+- Updated dependencies, including the GitHub API client (Octokit 22) and the build and test tooling. No visible changes.
+
 ## [0.4.0] - 2026-12-03
 
 ### Changed
