@@ -7,9 +7,9 @@ export class GitlabClient implements HostClient {
 
   constructor(private host: HostInfo, private auth: AuthBroker) {}
 
-  private headers(): Record<string, string> {
+  private async headers(): Promise<Record<string, string>> {
     const h: Record<string, string> = { Accept: 'application/json' };
-    const token = this.auth.getGitlabToken();
+    const token = await this.auth.getGitlabToken();
     if (token) h['PRIVATE-TOKEN'] = token;
     return h;
   }
@@ -22,7 +22,7 @@ export class GitlabClient implements HostClient {
     if (this.avatarCache.has(email)) return this.avatarCache.get(email);
     try {
       const url = `${this.host.baseUrl}/users?search=${encodeURIComponent(email)}`;
-      const res = await fetch(url, { headers: this.headers() });
+      const res = await fetch(url, { headers: await this.headers() });
       if (!res.ok) throw new Error(`${res.status}`);
       const users = await res.json() as Array<{ avatar_url?: string }>;
       const avatar = users[0]?.avatar_url;
@@ -38,7 +38,7 @@ export class GitlabClient implements HostClient {
     if (this.prCache.has(sha)) return this.prCache.get(sha);
     try {
       const url = `${this.host.baseUrl}/projects/${this.projectId()}/repository/commits/${sha}/merge_requests`;
-      const res = await fetch(url, { headers: this.headers() });
+      const res = await fetch(url, { headers: await this.headers() });
       if (!res.ok) throw new Error(`${res.status}`);
       const mrs = await res.json() as Array<{ iid: number; title: string; web_url: string }>;
       const mr = mrs[0];
