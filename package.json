@@ -3,12 +3,16 @@
   "displayName": "Don't Git Lost",
   "icon": "images/logo-icon.png",
   "description": "Step through any file's history in the editor. Subdued blame, rich hover, lightweight.",
-  "version": "0.1.6",
+  "version": "0.4.0",
   "publisher": "lucasprag",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/lucasprag/vscode-dont-git-lost"
+  },
+  "bugs": {
+    "url": "https://github.com/lucasprag/vscode-dont-git-lost/issues",
+    "email": "lucasprag.projects@gmail.com"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -28,9 +32,9 @@
       { "command": "dontgitlost.copySha", "title": "Don't Git Lost: Copy SHA" },
       { "command": "dontgitlost.openUrl", "title": "Don't Git Lost: Open URL" },
       { "command": "dontgitlost.signInGithub", "title": "Don't Git Lost: Sign in to GitHub" },
-      { "command": "dontgitlost.license.enter", "title": "Don't Git Lost: Enter License Key" },
-      { "command": "dontgitlost.license.buy", "title": "Don't Git Lost: Buy License" },
-      { "command": "dontgitlost.license.deactivate", "title": "Don't Git Lost: Remove License Key" }
+      { "command": "dontgitlost.setGitlabToken", "title": "Don't Git Lost: Set GitLab Token" },
+      { "command": "dontgitlost.setBitbucketToken", "title": "Don't Git Lost: Set Bitbucket App Password" },
+      { "command": "dontgitlost.review.rate", "title": "Don't Git Lost: Leave a Review" }
     ],
     "menus": {
       "editor/title": [
@@ -81,22 +85,18 @@
           "description": "Show back/forward buttons in the editor toolbar to step through file history."
         },
         "dontgitlost.host.gitlabToken": {
-          "type": "string", "default": "",
-          "markdownDescription": "Personal access token for GitLab (scope: `read_api`). [Create one](https://gitlab.com/-/profile/personal_access_tokens)."
+          "type": "string", "default": "", "scope": "application",
+          "markdownDescription": "Personal access token for GitLab (scope: `read_api`). [Create one](https://gitlab.com/-/profile/personal_access_tokens).",
+          "markdownDeprecationMessage": "Tokens are now kept in VS Code's secure storage. Run **Don't Git Lost: Set GitLab Token** instead; a value here is moved there automatically."
         },
         "dontgitlost.host.bitbucketToken": {
-          "type": "string", "default": "",
-          "markdownDescription": "App password for Bitbucket (scopes: `account:read`, `pullrequest:read`). [Create one](https://bitbucket.org/account/settings/app-passwords/)."
+          "type": "string", "default": "", "scope": "application",
+          "markdownDescription": "App password for Bitbucket (scopes: `account:read`, `pullrequest:read`). [Create one](https://bitbucket.org/account/settings/app-passwords/).",
+          "markdownDeprecationMessage": "App passwords are now kept in VS Code's secure storage. Run **Don't Git Lost: Set Bitbucket App Password** instead; a value here is moved there automatically."
         },
         "dontgitlost.host.selfHosted": {
-          "type": "object", "default": {},
+          "type": "object", "default": {}, "scope": "application",
           "description": "Self-hosted host overrides, e.g. {\"git.company.com\": {\"type\": \"gitlab\", \"baseUrl\": \"https://git.company.com/api/v4\"}}."
-        },
-        "lucasprag.licenseKeys": {
-          "type": "object",
-          "default": {},
-          "description": "License keys for lucasprag extensions (shared across all lucasprag extensions).",
-          "scope": "application"
         }
       }
     }
@@ -118,7 +118,6 @@
     "vitest": "^1.3.0"
   },
   "dependencies": {
-    "@lucasprag/vscode-license": "file:../vscode-license",
     "@octokit/rest": "^20.0.0",
     "lru-cache": "^10.2.0"
   }

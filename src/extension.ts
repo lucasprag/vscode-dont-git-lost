@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { LicenseManager } from '@lucasprag/vscode-license';
+import { ReviewManager } from './review';
 import { GitEngine } from './git/gitEngine';
 import { BlameCache } from './git/blameCache';
 import { HistoryCache } from './git/historyCache';
@@ -22,32 +22,17 @@ import { parseUnifiedDiff } from './timeTravel/diffParser';
 import type { CommitInfo } from './types';
 import { AuthBroker } from './auth/authBroker';
 import { readConfig } from './config';
-
-const SANDBOX = {
-  organizationId: '94b4a580-a66a-458c-9cfa-48c8d019f7e5',
-  benefitId: '4b64ee60-743c-41da-8909-3d6866525705',
-  checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_9SCtvLsLugheFUK5RoD1xeExX3d9RH21Pwx2Z0hFjEL/redirect',
-};
-
-const LIVE = {
-  organizationId: 'd2232643-dd19-4377-84a8-3c671011baa4',
-  benefitId: '18ac16be-e32b-4508-8a16-e8fe786724c7',
-  checkoutUrl: 'https://buy.polar.sh/polar_cl_c2zhK5M4R3oHqY6SQuEeGphGLvv1eB3JyvQbM409k8i',
-};
+import { httpsUrl } from './hover/hoverCard';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  const isDev = context.extensionMode === vscode.ExtensionMode.Development;
-  const polar = isDev ? SANDBOX : LIVE;
-
-  const licenseManager = new LicenseManager(context, {
-    ...polar,
+  const review = new ReviewManager(context, {
+    extensionId: 'lucasprag.dont-git-lost',
     extensionName: "Don't Git Lost",
-    commandPrefix: 'dontgitlost.license',
-    keyPrefix: 'LUCASPRAG-',
-    sandbox: isDev,
-    forcePopup: false,
+    commandPrefix: 'dontgitlost.review',
+    gracePeriodDays: 14,
+    reminderIntervalDays: 30,
   });
-  await licenseManager.initialize();
+  await review.initialize();
 
   const gitEngine = new GitEngine();
   const repoLocator = new RepoLocator();
@@ -70,7 +55,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   const contentCache = new ContentCache((repoRoot, sha, relPath) => gitEngine.show(repoRoot, sha, relPath));
-  const auth = new AuthBroker();
+  const auth = new AuthBroker(context.secrets);
+  await auth.migrateLegacySettings().catch(() => { /* leave the setting in place; retried next activation */ });
 
   const navigator = new Navigator(async (filePath) => {
     const fileUri = vscode.Uri.file(filePath);
@@ -319,9 +305,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     new LineBlame(blameCache, repoLocator),
     vscode.workspace.registerTextDocumentContentProvider(SCHEME, provider),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, new DontGitLostHoverProvider(gitEngine, blameCache, repoLocator, auth)),
-    vscode.commands.registerCommand('dontgitlost.signInGithub', async () => {
-      await auth.getGithubToken(false);
-    }),
+    vscode.commands.registerCommand('dontgitlost.signInGithub', () => auth.signInGithub()),
+    vscode.commands.registerCommand('dontgitlost.setGitlabToken', () => auth.promptForToken('gitlab')),
+    vscode.commands.registerCommand('dontgitlost.setBitbucketToken', () => auth.promptForToken('bitbucket')),
     statusBadge,
     diffDecorations,
 
@@ -371,7 +357,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       vscode.window.setStatusBarMessage(`Don't Git Lost: copied ${sha.slice(0, 7)}`, 2000);
     }),
     vscode.commands.registerCommand('dontgitlost.openUrl', async (url: string) => {
-      await vscode.env.openExternal(vscode.Uri.parse(url));
+      const safe = typeof url === 'string' ? httpsUrl(url) : undefined;
+      if (!safe) return;
+      await vscode.env.openExternal(vscode.Uri.parse(safe));
     }),
 
     vscode.window.onDidChangeActiveTextEditor(() => updateContextKeys()),

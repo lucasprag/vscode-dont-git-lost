@@ -56,7 +56,7 @@ Jane Doe, 11 years ago • First working version of cleaned-up production logs.
 
 ### Rich commit hover card
 
-Hover the blame annotation to reveal a card with:
+Hover the blame annotation (past the end of the line) to reveal a card with:
 
 - Author photo (from GitHub, GitLab, or Bitbucket)
 - Full multi-line commit message
@@ -65,7 +65,7 @@ Hover the blame annotation to reveal a card with:
 - **Open commit** in your browser
 - **Open PR** that introduced the change (when available)
 
-Works out of the box with public repos. For private repos, sign in once via VS Code's GitHub account or paste a GitLab/Bitbucket token in settings.
+Works out of the box with public repos. For private repos, sign in once via VS Code's GitHub account or run **Don't Git Lost: Set GitLab Token** or **Set Bitbucket App Password** from the Command Palette. Tokens are kept in VS Code's secure storage (your OS keychain), not in `settings.json`.
 
 ![Hover card with author photo, full commit message, and links to the commit and PR](images/commit-hover-card-readme.png)
 
@@ -91,25 +91,22 @@ You only need to do this once — the setting persists across files.
 | `dontgitlost.blame.format` | `${author}, ${ago} • ${message}` | Annotation template (`${author}`, `${ago}`, `${date}`, `${sha}`, `${message}`, `${pr}`) |
 | `dontgitlost.blame.messageMaxLength` | `80` | Max characters of the commit message shown inline |
 | `dontgitlost.timeTravel.enabled` | `true` | Show back/forward toolbar buttons |
-| `dontgitlost.host.gitlabToken` | `""` | GitLab personal access token (scope: `read_api`) |
-| `dontgitlost.host.bitbucketToken` | `""` | Bitbucket app password (`username:apppassword`) |
 | `dontgitlost.host.selfHosted` | `{}` | Map of self-hosted hosts (GitHub Enterprise, self-hosted GitLab, etc.) |
 
 ---
 
-## Free to use — supported by you
+## Free to use — powered by your reviews
 
-**Don't Git Lost is free.** It's MIT-licensed and fully functional out of the box, with no feature gating.
+**Don't Git Lost is free.** It's MIT-licensed, fully functional out of the box, with no feature gating, no license keys, and nothing to buy — now or later.
 
-After a 14-day grace period, a polite popup appears about once a month asking you to support continued development with a **one-time license purchase**:
+There is one thing that genuinely helps: **a review**. Marketplace ratings are how small extensions get discovered, and they cost you nothing but a minute.
 
-- One-time payment, lifetime use, unlimited devices
-- One license stops the popup permanently
-- Your license helps fund bug fixes, VS Code API updates, and new features
+- [Rate on the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=lucasprag.dont-git-lost&ssr=false#review-details)
+- [Rate on Open VSX](https://open-vsx.org/extension/lucasprag/dont-git-lost/reviews)
 
-The cadence is intentional: this model **relies on long-term value building, not short-term annoyance**. If the extension is genuinely useful to you, you'll feel like supporting it. If it isn't, you've lost nothing — keep using it for free.
+You can also run **`Don't Git Lost: Leave a Review`** from the command palette at any time.
 
-If you find Don't Git Lost useful in your daily work, please consider buying a license — it's the only way the project stays maintained.
+After 14 days of use a single, non-modal notification asks for a review. It shows up at most a few times, and rating or dismissing it stops it for good. If the extension isn't useful to you, dismiss it and keep using it for free — nothing changes either way.
 
 ---
 
