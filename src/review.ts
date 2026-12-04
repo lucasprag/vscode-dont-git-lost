@@ -116,7 +116,9 @@ export class ReviewManager {
       placeHolder: "Where did you install the extension from?",
     });
 
-    if (!choice) return;
+    if (!choice) {
+      return;
+    }
     await this.openReviewPage(choice === openVsx ? this.openVsxUrl : this.marketplaceUrl);
   }
 
@@ -130,7 +132,9 @@ export class ReviewManager {
   // ---------------------------------------------------------------------------
 
   private recordFirstUse(): void {
-    if (this.context.globalState.get<string>(FIRST_USE_KEY)) return;
+    if (this.context.globalState.get<string>(FIRST_USE_KEY)) {
+      return;
+    }
 
     const legacy = this.context.globalState.get<string>(LEGACY_FIRST_USE_KEY);
     void this.context.globalState.update(
@@ -141,7 +145,9 @@ export class ReviewManager {
 
   private daysSince(key: string): number {
     const raw = this.context.globalState.get<string>(key);
-    if (!raw) return Infinity;
+    if (!raw) {
+      return Infinity;
+    }
     return Math.floor((Date.now() - new Date(raw).getTime()) / DAY_MS);
   }
 
@@ -150,12 +156,20 @@ export class ReviewManager {
       await this.showPrompt();
       return;
     }
-    if (this.context.globalState.get<boolean>(DONE_KEY)) return;
-    if ((this.context.globalState.get<number>(PROMPT_COUNT_KEY) ?? 0) >= this.config.maxPrompts) return;
+    if (this.context.globalState.get<boolean>(DONE_KEY)) {
+      return;
+    }
+    if ((this.context.globalState.get<number>(PROMPT_COUNT_KEY) ?? 0) >= this.config.maxPrompts) {
+      return;
+    }
 
     const firstUse = this.daysSince(FIRST_USE_KEY);
-    if (firstUse === Infinity || firstUse < this.config.gracePeriodDays) return;
-    if (this.daysSince(LAST_PROMPT_KEY) < this.config.reminderIntervalDays) return;
+    if (firstUse === Infinity || firstUse < this.config.gracePeriodDays) {
+      return;
+    }
+    if (this.daysSince(LAST_PROMPT_KEY) < this.config.reminderIntervalDays) {
+      return;
+    }
 
     await this.showPrompt();
   }
