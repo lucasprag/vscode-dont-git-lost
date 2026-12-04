@@ -6,9 +6,9 @@ export class BitbucketClient implements HostClient {
 
   constructor(private host: HostInfo, private auth: AuthBroker) {}
 
-  private headers(): Record<string, string> {
+  private async headers(): Promise<Record<string, string>> {
     const h: Record<string, string> = { Accept: 'application/json' };
-    const token = this.auth.getBitbucketToken();
+    const token = await this.auth.getBitbucketToken();
     if (token) {
       // Bitbucket app passwords use Basic with username:apppassword.
       // We accept the token in the form "username:apppassword".
@@ -27,7 +27,7 @@ export class BitbucketClient implements HostClient {
     if (this.prCache.has(sha)) return this.prCache.get(sha);
     try {
       const url = `${this.host.baseUrl}/repositories/${this.host.owner}/${this.host.repo}/commit/${sha}/pullrequests`;
-      const res = await fetch(url, { headers: this.headers() });
+      const res = await fetch(url, { headers: await this.headers() });
       if (!res.ok) throw new Error(`${res.status}`);
       const data = await res.json() as { values?: Array<{ id: number; title: string; links: { html: { href: string } } }> };
       const pr = data.values?.[0];
