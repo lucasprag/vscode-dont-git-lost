@@ -119,6 +119,6 @@
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "lru-cache": "^11.4.0"
+    "lru-cache": "^11.6.0"
   }
 }
